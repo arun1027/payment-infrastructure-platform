@@ -4,6 +4,7 @@ import { createAccount, deposit, listAccounts, messageFor, transfer } from './ap
 import type { Account } from './api'
 import { formatMoney, parseToCents } from './money'
 import { useIdempotencyKey } from './useIdempotencyKey'
+import History from './History'
 
 function DepositForm({ accounts }: { accounts: Account[] }) {
   const qc = useQueryClient()
@@ -18,6 +19,7 @@ function DepositForm({ accounts }: { accounts: Account[] }) {
       setMsg(replayed ? 'Already processed' : 'Deposit complete')
       key.rotate(); setAmount('')
       qc.invalidateQueries({ queryKey: ['accounts'] })
+      qc.invalidateQueries({ queryKey: ['entries'] })
     },
     onError: e => setMsg(messageFor(e)),
   })
@@ -57,6 +59,7 @@ function TransferForm({ accounts }: { accounts: Account[] }) {
       setMsg(replayed ? 'Already processed' : 'Transfer complete')
       key.rotate(); setAmount('')
       qc.invalidateQueries({ queryKey: ['accounts'] })
+      qc.invalidateQueries({ queryKey: ['entries'] })
     },
     onError: e => setMsg(messageFor(e)),
   })
@@ -90,6 +93,7 @@ export default function Accounts({ onLogout }: { onLogout: () => void }) {
   const accountsQuery = useQuery({ queryKey: ['accounts'], queryFn: listAccounts })
   const [name, setName] = useState('')
   const [currency, setCurrency] = useState('USD')
+  const [selected, setSelected] = useState<Account | null>(null)
 
   const create = useMutation({
     mutationFn: () => createAccount(name, currency),
@@ -114,9 +118,12 @@ export default function Accounts({ onLogout }: { onLogout: () => void }) {
           <li key={a.id} style={{ border: '1px solid #8884', borderRadius: 8, padding: 12 }}>
             <strong>{a.ownerName}</strong> - {formatMoney(a.balance, a.currency)}
             <div style={{ fontSize: 12, opacity: 0.7 }}>ID: {a.id}</div>
+            <button onClick={() => setSelected(a)}>View history</button>
           </li>
         ))}
       </ul>
+
+      {selected && <History account={selected} onClose={() => setSelected(null)} />}
 
       <form onSubmit={e => { e.preventDefault(); if (name.trim()) create.mutate() }}
             style={{ display: 'flex', gap: 8 }}>

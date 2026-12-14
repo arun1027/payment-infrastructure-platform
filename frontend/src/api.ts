@@ -64,3 +64,14 @@ export const deposit = (id: string, amount: number, key: string) =>
 
 export const transfer = (fromAccountId: string, toAccountId: string, amount: number, key: string) =>
   request('/v1/transfers', 'POST', { fromAccountId, toAccountId, amount }, key)
+
+export interface Entry {
+  id: number; transactionId: string; accountId: string
+  direction: 'DEBIT' | 'CREDIT'; amount: number; balanceAfter: number; createdAt: string
+}
+export interface EntryPage { items: Entry[]; nextCursor: number | null }
+
+export const listEntries = async (accountId: string, cursor: number | null) =>
+  (await request<EntryPage>(
+    `/v1/accounts/${accountId}/entries?limit=20${cursor !== null ? `&cursor=${cursor}` : ''}`,
+  )).data
