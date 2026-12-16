@@ -1,0 +1,26 @@
+server:
+  shutdown: graceful
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+      leak-detection-threshold: 20000
+      connection-init-sql: SET lock_timeout = '3s'; SET statement_timeout = '10s'
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+logging:
+  structured:
+    format:
+      console: ecs
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

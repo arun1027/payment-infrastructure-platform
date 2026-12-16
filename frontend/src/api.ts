@@ -25,6 +25,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: 'Invalid email or password',
   EMAIL_TAKEN: 'That email is already registered',
   UNAUTHORIZED: 'Session expired, please log in again',
+  RATE_LIMITED: 'Too many attempts, wait a minute and try again',
 }
 
 export function messageFor(err: unknown): string {

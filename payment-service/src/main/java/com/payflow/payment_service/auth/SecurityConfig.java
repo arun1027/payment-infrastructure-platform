@@ -43,7 +43,10 @@ public class SecurityConfig {
 
     @Bean
     SecretKey jwtKey(@Value("${app.jwt.secret}") String secret) {
-        return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32)
+            throw new IllegalStateException("app.jwt.secret must be at least 32 bytes");
+        return new SecretKeySpec(bytes, "HmacSHA256");
     }
 
     @Bean JwtEncoder jwtEncoder(SecretKey key) { return new NimbusJwtEncoder(new ImmutableSecret<>(key)); }
